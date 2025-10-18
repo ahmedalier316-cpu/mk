@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>بحث القبول الجامعي - العراق</title>
+  <style>
+    body {
+      font-family: "Tahoma", sans-serif;
+      background: #f5f6fa;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    h1 {
+      color: #2f3640;
+    }
+    input, select, button {
+      padding: 10px;
+      margin: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    button {
+      background-color: #273c75;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #40739e;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 20px;
+      direction: rtl;
+    }
+    th, td {
+      border: 1px solid #dcdde1;
+      padding: 8px;
+      text-align: center;
+    }
+    th {
+      background-color: #718093;
+      color: white;
+    }
+    tr:nth-child(even) {
+      background-color: #f1f2f6;
+    }
+    #result {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔍 بحث القبول في الجامعات العراقية</h1>
+
+  <div>
+    <label>ادخل المعدل:</label>
+    <input type="number" id="avg" step="0.01" placeholder="مثلاً: 96.5">
+    <label>اختر الفرع:</label>
+    <select id="branch">
+      <option value="">اختر الفرع</option>
+      <option value="علمي">علمي</option>
+      <option value="احيائي">احيائي</option>
+      <option value="تطبيقي">تطبيقي</option>
+      <option value="ادبي">ادبي</option>
+    </select>
+    <button onclick="searchUniversities()">بحث</button>
+  </div>
+
+  <div id="result">النتائج ستظهر هنا...</div>
+
+  <script>
+    async function loadData() {
+      const sheetUrl = 'https://script.google.com/macros/s/AKfycbwAOu4SRiYpoC5dQz26_-gjOh53mOb7SeFYE0p29bQuJaASxcsT3O-sVbRBxhZDKsnZGw/exec';
+      try {
+        const response = await fetch(sheetUrl);
+        const data = await response.json();
+        window.universitiesData = data;
+        console.log("✅ تم تحميل البيانات:", data);
+      } catch (error) {
+        console.error("❌ خطأ في تحميل البيانات:", error);
+        alert("حدث خطأ في تحميل البيانات من Google Sheets.");
+      }
+    }
+
+    function searchUniversities() {
+      const avg = parseFloat(document.getElementById("avg").value);
+      const branch = document.getElementById("branch").value.trim();
+      const resultDiv = document.getElementById("result");
+
+      if (!window.universitiesData) {
+        resultDiv.innerHTML = "⚠️ لم يتم تحميل البيانات بعد.";
+        return;
+      }
+
+      const headers = window.universitiesData[0];
+      const dataRows = window.universitiesData.slice(1);
+
+      const result = dataRows.filter(row => {
+        const معدل = parseFloat(row[3]);
+        const فرع = (row[1] || "").trim();
+        return معدل <= avg && فرع.includes(branch);
+      });
+
+      if (result.length === 0) {
+        resultDiv.innerHTML = "🚫 لا توجد كليات لهذا المعدل أو الفرع.";
+      } else {
+        let html = "<table><tr>";
+        headers.forEach(h => html += `<th>${h}</th>`);
+        html += "</tr>";
+        result.forEach(row => {
+          html += "<tr>" + row.map(v => `<td>${v}</td>`).join("") + "</tr>";
+        });
+        html += "</table>";
+        resultDiv.innerHTML = html;
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
